@@ -1,0 +1,33 @@
+name: Build production
+
+# Compila el frontend y publica la rama `production`, que es la que baja Plesk (Laravel Toolkit).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Publicar rama production
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -B production
+          git add -f public/build
+          git commit -m "build: ${GITHUB_SHA::7}" --allow-empty
+          git push -f origin production

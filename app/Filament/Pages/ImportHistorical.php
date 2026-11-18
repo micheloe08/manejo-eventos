@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Import\HistoricalImport;
-use App\Domain\Import\ImportReport;
 use App\Models\Event;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
