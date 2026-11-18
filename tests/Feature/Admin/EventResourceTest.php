@@ -92,3 +92,15 @@ it('borra de verdad una pregunta sin respuestas', function () {
 
     expect($q->fresh())->toBeNull();
 });
+
+it('no permite cambiar clave ni tipo de una pregunta que ya tiene respuestas', function () {
+    $e = Event::factory()->for($this->station)->create();
+    $q = $e->allQuestions()->create(['key' => 'red_social', 'label' => 'Red', 'type' => 'short_text', 'sort' => 1]);
+    Ticket::factory()->for($e)->create(['answers' => ['red_social' => 'ana']]);
+
+    livewire(\App\Filament\Resources\Events\RelationManagers\AllQuestionsRelationManager::class, ['ownerRecord' => $e, 'pageClass' => EditEvent::class])
+        ->callAction(\Filament\Actions\Testing\TestAction::make('edit')->table($q), ['key' => 'renombrada', 'type' => 'number', 'label' => 'Red social'])
+        ->assertHasNoFormErrors();
+
+    expect($q->fresh()->key)->toBe('red_social')->and($q->fresh()->type->value)->toBe('short_text')->and($q->fresh()->label)->toBe('Red social');
+});

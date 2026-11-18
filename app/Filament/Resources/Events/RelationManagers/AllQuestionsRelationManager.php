@@ -26,7 +26,10 @@ class AllQuestionsRelationManager extends RelationManager
     public function form(Schema $schema): Schema
     {
         $fields = EventTypeForm::questionFields();
-        $fields[1] = $fields[1]->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->where('event_id', $this->getOwnerRecord()->id));
+        $locked = fn (?EventQuestion $record) => $record !== null && self::hasAnswers($record);
+        $fields[1] = $fields[1]->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->where('event_id', $this->getOwnerRecord()->id))
+            ->disabled($locked)->helperText(fn (?EventQuestion $record) => $locked($record) ? 'Ya hay respuestas: la clave no se puede cambiar.' : null);
+        $fields[2] = $fields[2]->disabled($locked);
 
         return $schema->columns(2)->components($fields);
     }
@@ -37,7 +40,7 @@ class AllQuestionsRelationManager extends RelationManager
             ->recordTitleAttribute('label')
             ->reorderable('sort')
             ->defaultSort('sort')
-            ->modifyQueryUsing(fn (Builder $q) => $q->whereNull('archived_at'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('archived_at'))
             ->columns([
                 TextColumn::make('label')->label('Pregunta'),
                 TextColumn::make('type')->label('Tipo')->formatStateUsing(fn ($state) => $state->label()),
@@ -58,10 +61,11 @@ class AllQuestionsRelationManager extends RelationManager
     /** Borra la pregunta si nadie la ha respondido; si ya tiene respuestas, la archiva. */
     public static function archiveOrDelete(EventQuestion $question): void
     {
-        $answered = $question->event->tickets()
-            ->whereNotNull("answers->{$question->key}")
-            ->exists();
+        self::hasAnswers($question) ? $question->update(['archived_at' => now()]) : $question->delete();
+    }
 
-        $answered ? $question->update(['archived_at' => now()]) : $question->delete();
+    public static function hasAnswers(EventQuestion $question): bool
+    {
+        return $question->event->tickets()->whereNotNull("answers->{$question->key}")->exists();
     }
 }
