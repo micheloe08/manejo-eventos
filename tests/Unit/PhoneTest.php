@@ -12,3 +12,7 @@ it('normaliza variantes mexicanas', function (string $raw) {
 it('rechaza longitudes inválidas', function (?string $raw) {
     expect(Phone::normalize($raw))->toBeNull();
 })->with(['667123456', '66712345678', '', null, 'abc', '+1 667 123 4567']);
+
+it('rechaza números de 10 dígitos que empiezan con 0 o 1', function (string $raw) {
+    expect(Phone::normalize($raw))->toBeNull();
+})->with(['0446671234', '1234567890', '0667123456']);

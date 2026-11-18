@@ -17,6 +17,9 @@ final class RegistrationService
 {
     private const FOLIO_ATTEMPTS = 5;
 
+    // Dos altas simultáneas de un celular nuevo pueden chocar (deadlock 1213 en InnoDB); Laravel reintenta.
+    private const TRANSACTION_ATTEMPTS = 3;
+
     public function register(Event $event, RegistrationData $data): RegistrationResult
     {
         if (! $data->privacyAccepted) {
@@ -43,7 +46,7 @@ final class RegistrationService
             $this->logConsents($event, $person, $data);
 
             return RegistrationResult::created($ticket);
-        });
+        }, self::TRANSACTION_ATTEMPTS);
     }
 
     private function resolvePerson(string $phone, ?string $fullName, ?string $email): Person

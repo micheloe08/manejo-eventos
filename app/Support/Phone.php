@@ -29,6 +29,7 @@ final class Phone
             default => $digits,
         };
 
-        return strlen($digits) === 10 ? '+52'.$digits : null;
+        // Los números mexicanos de 10 dígitos nunca empiezan con 0 ni con 1.
+        return strlen($digits) === 10 && $digits[0] !== '0' && $digits[0] !== '1' ? '+52'.$digits : null;
     }
 }

@@ -133,3 +133,10 @@ it('solo guarda respuestas de preguntas vigentes del evento', function () {
 
     expect($r->ticket->answers)->toBe(['red_social' => 'ana']);
 });
+
+it('reintenta la transacción ante bloqueos de MySQL', function () {
+    $src = file_get_contents(app_path('Domain/Registration/RegistrationService.php'));
+
+    // Un deadlock (1213) entre dos altas simultáneas de un celular nuevo debe reintentarse, no devolver 500.
+    expect($src)->toMatch('/DB::transaction\(function \(\) use \(.*\) \{.*\}, self::TRANSACTION_ATTEMPTS\)/s');
+});

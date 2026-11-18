@@ -1,8 +1,9 @@
 import { useId } from 'react';
 
-export function formatPhone(digits: string): string {
-    const d = digits.slice(0, 10);
-    return [d.slice(0, 3), d.slice(3, 6), d.slice(6)].filter(Boolean).join(' ');
+/** Muestra "667 123 4567"; si trae prefijo (+52 1, 044…) lo deja tal cual para que se pueda terminar de escribir. */
+export function formatPhone(raw: string): string {
+    if (raw.length > 10) return raw;
+    return [raw.slice(0, 3), raw.slice(3, 6), raw.slice(6)].filter(Boolean).join(' ');
 }
 
 export default function PhoneField({ value, onChange, error, busy }: { value: string; onChange: (digits: string) => void; error?: string; busy?: boolean }) {
@@ -25,7 +26,7 @@ export default function PhoneField({ value, onChange, error, busy }: { value: st
                     placeholder="667 123 4567"
                     className="field text-xl tracking-wide tabular-nums"
                     value={formatPhone(value)}
-                    onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 13))}
                     aria-invalid={error ? 'true' : undefined}
                     aria-describedby={`${id}-help`}
                 />

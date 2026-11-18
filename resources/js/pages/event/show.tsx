@@ -4,6 +4,7 @@ import PhoneField from '@/components/registro/phone-field';
 import QuestionField from '@/components/registro/question-field';
 import StationTheme from '@/components/registro/station-theme';
 import type { EventProps, LookupResult, Question, SharedData, StationProps } from '@/types';
+import { isValidNational, nationalDigits } from '@/lib/phone';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
 
@@ -48,7 +49,8 @@ export default function Show({ event, station, questions, privacyNoticeUrl }: Pr
         website: '',
     });
 
-    const phoneComplete = form.data.phone.length === 10;
+    const national = nationalDigits(form.data.phone);
+    const phoneComplete = isValidNational(national);
 
     useEffect(() => {
         setLookup(null);
@@ -61,7 +63,7 @@ export default function Show({ event, station, questions, privacyNoticeUrl }: Pr
         fetch(`/e/${event.slug}/buscar`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': xsrf() },
-            body: JSON.stringify({ phone: form.data.phone }),
+            body: JSON.stringify({ phone: national }),
             signal: ctrl.signal,
         })
             .then(async (r) => {
@@ -74,7 +76,7 @@ export default function Show({ event, station, questions, privacyNoticeUrl }: Pr
             .finally(() => setBusy(false));
 
         return () => ctrl.abort();
-    }, [form.data.phone, phoneComplete, event.slug]);
+    }, [national, phoneComplete, event.slug]);
 
     const known = lookup?.status === 'known';
     const blocked = lookup?.status === 'already_registered';
@@ -83,7 +85,7 @@ export default function Show({ event, station, questions, privacyNoticeUrl }: Pr
 
     function submit(e: FormEvent) {
         e.preventDefault();
-        form.transform((d) => (askName ? d : { ...d, full_name: '', email: '' }));
+        form.transform((d) => ({ ...(askName ? d : { ...d, full_name: '', email: '' }), phone: nationalDigits(d.phone) }));
         form.post(`/e/${event.slug}/registro`, { preserveScroll: true });
     }
 
