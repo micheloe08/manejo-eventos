@@ -34,6 +34,11 @@ class RegisterController extends Controller
                 ->with('maskedFolio', $result->maskedExistingFolio);
         }
 
+        // Solo quien escribió su nombre en esta sesión lo ve completo; con "Sí, soy yo" se muestra enmascarado.
+        if (filled($request->input('full_name'))) {
+            $request->session()->push('typed_name_tickets', $result->ticket->uuid);
+        }
+
         return redirect()->route('event.ticket', [$event, $result->ticket]);
     }
 }

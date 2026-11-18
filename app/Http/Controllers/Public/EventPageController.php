@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Ticket;
 use App\Support\Color;
+use App\Support\Masker;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,16 +34,19 @@ class EventPageController extends Controller
 
         $ticket->load('event.station', 'sponsor');
 
+        $typedHere = in_array($ticket->uuid, session('typed_name_tickets', []), true);
+        $displayName = $typedHere ? $ticket->full_name : Masker::name($ticket->full_name);
+
         return Inertia::render('event/confirmation', [
             'event' => self::eventProps($event),
             'station' => self::stationProps($event),
             'ticket' => [
                 'uuid' => $ticket->uuid,
                 'folio' => $ticket->folio,
-                'fullName' => $ticket->full_name,
+                'fullName' => $displayName,
                 'createdAt' => $ticket->created_at->toIso8601String(),
             ],
-            'whatsappUrl' => WhatsAppLink::for($ticket),
+            'whatsappUrl' => WhatsAppLink::for($ticket, $displayName),
         ])->withViewData(['meta' => self::meta($event)]);
     }
 

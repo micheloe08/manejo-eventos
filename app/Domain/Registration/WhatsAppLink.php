@@ -6,7 +6,7 @@ use App\Models\Ticket;
 
 final class WhatsAppLink
 {
-    public static function for(Ticket $ticket): ?string
+    public static function for(Ticket $ticket, ?string $displayName = null): ?string
     {
         $event = $ticket->event;
         $number = $event->whatsapp_number ?: $event->station->whatsapp_number;
@@ -18,7 +18,7 @@ final class WhatsAppLink
         $template = $event->whatsapp_template ?: config('registro.default_whatsapp_template');
 
         $text = strtr($template, [
-            '{nombre}' => $ticket->full_name,
+            '{nombre}' => $displayName ?? $ticket->full_name,
             '{nombre_evento}' => $event->name,
             '{folio}' => $ticket->folio,
             '{fecha}' => $event->event_date?->format('d/m/Y') ?? '',

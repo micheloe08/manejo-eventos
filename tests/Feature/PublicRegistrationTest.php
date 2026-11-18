@@ -177,3 +177,32 @@ it('la página pública no expone la ruta del panel', function () {
 
     expect($this->get('/')->getContent())->not->toContain(config('registro.panel_path'));
 });
+
+it('con "Sí, soy yo" la confirmación y el WhatsApp muestran el nombre enmascarado', function () {
+    openEvent();
+    Person::factory()->create(['phone' => '+526671234567', 'full_name' => 'Ana Ruiz Secreta']);
+
+    $this->post('/e/rock-legends/registro', validPayload(['full_name' => null, 'email' => null]));
+    $ticket = Ticket::first();
+
+    // Otra sesión (quien tenga el enlace) tampoco ve el nombre completo.
+    $res = $this->get("/e/rock-legends/boleto/{$ticket->uuid}");
+    $res->assertInertia(fn (Assert $p) => $p
+        ->where('ticket.fullName', 'Ana R.')
+        ->where('whatsappUrl', fn ($url) => ! str_contains(rawurldecode($url), 'Secreta')));
+    expect($res->getContent())->not->toContain('Secreta');
+
+    $this->flushSession();
+    $this->get("/e/rock-legends/boleto/{$ticket->uuid}")->assertInertia(fn (Assert $p) => $p->where('ticket.fullName', 'Ana R.'));
+});
+
+it('si la persona escribió su nombre en esta sesión, la confirmación lo muestra completo', function () {
+    openEvent();
+    $this->post('/e/rock-legends/registro', validPayload(['full_name' => 'Ana Ruiz']));
+    $ticket = Ticket::first();
+
+    $this->get("/e/rock-legends/boleto/{$ticket->uuid}")->assertInertia(fn (Assert $p) => $p->where('ticket.fullName', 'Ana Ruiz'));
+
+    $this->flushSession();
+    $this->get("/e/rock-legends/boleto/{$ticket->uuid}")->assertInertia(fn (Assert $p) => $p->where('ticket.fullName', 'Ana R.'));
+});
