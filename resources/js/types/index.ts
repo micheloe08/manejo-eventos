@@ -1,40 +1,43 @@
-import { LucideIcon } from 'lucide-react';
+export type RegistrationState = 'upcoming' | 'open' | 'closed';
 
-export interface Auth {
-    user: User;
+export interface EventProps {
+    slug: string;
+    name: string;
+    description: string | null;
+    imageUrl: string | null;
+    eventDate: string | null;
+    state: RegistrationState;
+    opensAt: string;
+    closesAt: string;
 }
 
-export interface BreadcrumbItem {
-    title: string;
-    href: string;
+export interface StationProps {
+    name: string;
+    logoUrl: string | null;
+    colorPrimary: string;
+    colorSecondary: string;
+    textOnPrimary: string;
 }
 
-export interface NavGroup {
-    title: string;
-    items: NavItem[];
+export type QuestionType = 'short_text' | 'long_text' | 'number' | 'currency' | 'date' | 'single_choice' | 'multi_choice' | 'boolean';
+
+export interface Question {
+    key: string;
+    label: string;
+    type: QuestionType;
+    required: boolean;
+    options: string[];
+    helpText: string | null;
 }
 
-export interface NavItem {
-    title: string;
-    url: string;
-    icon?: LucideIcon | null;
-    isActive?: boolean;
+export interface LookupResult {
+    status: 'new' | 'known' | 'already_registered';
+    maskedName: string | null;
+    maskedEmail: string | null;
+    maskedFolio: string | null;
 }
 
 export interface SharedData {
-    name: string;
-    quote: { message: string; author: string };
-    auth: Auth;
+    flash: { maskedFolio: string | null };
     [key: string]: unknown;
-}
-
-export interface User {
-    id: number;
-    name: string;
-    email: string;
-    avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
 }
