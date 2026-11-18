@@ -14,3 +14,7 @@ Route::post('/e/{event:slug}/buscar', LookupController::class)->middleware('thro
 Route::post('/e/{event:slug}/registro', RegisterController::class)->middleware('throttle:10,1')->name('event.register');
 Route::get('/e/{event:slug}/boleto/{ticket:uuid}', [EventPageController::class, 'confirmation'])->name('event.ticket');
 Route::post('/boleto/{ticket:uuid}/whatsapp', WhatsAppClickController::class)->middleware('throttle:30,1')->name('ticket.whatsapp');
+
+Route::get('/'.config('registro.panel_path').'/exportar/{event:slug}', \App\Http\Controllers\TicketExportController::class)
+    ->middleware(['auth', \App\Http\Middleware\NoIndex::class])
+    ->name('panel.tickets.export');

@@ -52,6 +52,11 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
+    protected $attributes = [
+        'role' => 'operator',
+        'is_active' => true,
+    ];
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->role instanceof UserRole;
