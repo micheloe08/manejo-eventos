@@ -1,0 +1,48 @@
+name: Build production
+
+# Compila el frontend y publica la rama `production`, que es la que baja Plesk (Laravel Toolkit).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: publish-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Solo un push a main del propio repositorio. Nunca código de un PR ni de un fork.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false # npm ci corre sin el token en disco
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22' # sin caché de npm: este job tiene permiso de escritura
+      - run: npm ci && npm run build
+      - name: Publicar rama production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -B production
+          git add -f public/build
+          git commit -m "build: ${HEAD_SHA::7}" --allow-empty
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" production

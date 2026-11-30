@@ -1,0 +1,8 @@
+﻿ID,Nombre completo,Número de celular,Correo,Usuario de red social,Fecha de registro,Origen,Veces registrado
+1,ANA RUIZ PRUEBA,6671000001, Ana@Gmail.COM ,@anaruiz,25/03/2025 14:02:11,CSV,1
+2,luis torres prueba,6671000002,luis@,https://instagram.com/luist,5/04/2025 09:10:00,CSV,3
+3,Marta López Prueba,6671000003,,Marta López,2025-11-26 10:00:00,Excel,1
+4,Pedro Gómez Prueba,6671000004,pedro@ejemplo.mx,pedrog,12/05/2025 18:30:45,Ambos,2
+5,Sin Celular Válido,667100000,x@ejemplo.mx,,12/05/2025 18:30:45,CSV,1
+6,Otra Persona Prueba,6671000006,familia@ejemplo.mx,,2025-11-27 11:00:00,Excel,1
+7,Familia Prueba,6671000007,familia@ejemplo.mx,,2025-11-28 12:00:00,Excel,1
