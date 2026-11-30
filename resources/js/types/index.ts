@@ -33,7 +33,6 @@ export interface Question {
 export interface LookupResult {
     status: 'new' | 'known' | 'already_registered';
     maskedName: string | null;
-    maskedEmail: string | null;
     maskedFolio: string | null;
 }
 

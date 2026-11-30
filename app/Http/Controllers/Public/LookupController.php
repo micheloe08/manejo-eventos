@@ -15,7 +15,8 @@ class LookupController extends Controller
     {
         abort_unless($event->is_published, 404);
 
-        $phone = Phone::normalize($request->string('phone')->toString());
+        $raw = $request->input('phone');
+        $phone = is_string($raw) ? Phone::normalize($raw) : null;
 
         if ($phone === null) {
             return response()->json(['message' => 'Ingresa un celular de 10 dígitos'], 422);

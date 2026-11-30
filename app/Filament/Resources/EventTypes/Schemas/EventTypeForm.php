@@ -24,8 +24,17 @@ class EventTypeForm
             Select::make('default_duplicate_rule')->label('Regla de duplicado por defecto')->required()
                 ->options(collect(DuplicateRule::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])),
             Repeater::make('default_questions')->label('Preguntas de la plantilla')->columnSpanFull()->columns(2)
-                ->schema(self::questionFields())->reorderable()->collapsible()->defaultItems(0),
+                ->schema(self::templateQuestionFields())->reorderable()->collapsible()->defaultItems(0),
         ]);
+    }
+
+    /** En la plantilla, la clave no puede repetirse entre preguntas. */
+    private static function templateQuestionFields(): array
+    {
+        $fields = self::questionFields();
+        $fields[1] = $fields[1]->distinct()->validationMessages(['distinct' => 'Esta clave se repite en otra pregunta de la plantilla.']);
+
+        return $fields;
     }
 
     /** Campos de una pregunta, compartidos con el editor de preguntas del evento. */

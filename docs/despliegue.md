@@ -8,6 +8,7 @@ El código vive en GitHub. Cada push a `main` corre las pruebas (CI) y, si pasan
 2. **PHP 8.3 (FPM)** para ese dominio. En *Configuración de PHP* limita `pm.max_children` (por ejemplo 8) para que un pico de registros no consuma el servidor.
 3. **Base de datos MySQL** nueva (`gpm_registros`) con su propio usuario.
 4. **HTTPS** con Let's Encrypt.
+   - **Ocultar la versión de PHP:** en *Configuración de PHP → Directivas adicionales* agrega `expose_php = Off`. No se puede cambiar desde la app.
 5. **Laravel Toolkit → Instalar aplicación desde Git:**
    - Repositorio: el de GitHub (agrega la *deploy key* que muestra Plesk en GitHub → Settings → Deploy keys, solo lectura).
    - Rama: `production`.
@@ -24,6 +25,13 @@ El código vive en GitHub. Cada push a `main` corre las pruebas (CI) y, si pasan
 
 7. **Programador de tareas:** activa el *Scheduler* en Laravel Toolkit (ejecuta `schedule:run` cada minuto).
 8. **Webhook:** activa el despliegue automático para que cada push a `production` despliegue solo.
+
+### Ajustes de GitHub (una sola vez)
+
+- *Settings → Actions → General → Workflow permissions:* **Read repository contents and packages permissions**. Cada workflow pide por su cuenta solo lo que necesita.
+- *Settings → Actions → General → Fork pull request workflows:* exigir aprobación para correr workflows de PRs externos.
+- *Settings → Branches* (o *Rules*): protege la rama `production`: solo GitHub Actions puede hacer push, y nadie puede borrarla. No actives "Require linear history".
+- La Action que publica `production` solo corre tras un **push a `main` del propio repositorio**; un PR, aunque venga de un fork con una rama llamada `main`, nunca publica.
 
 ## 2. Archivo `.env` de producción
 
@@ -46,12 +54,19 @@ SESSION_SECURE_COOKIE=true
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
-PANEL_PATH=<ruta-secreta-del-panel>
-PRIVACY_NOTICE_URL=https://<url-del-aviso-de-privacidad>
+PANEL_PATH=<ruta-secreta-del-panel>   # obligatoria: sin ella la app no arranca
+PRIVACY_NOTICE_URL=   # vacío = aviso propio en /aviso-de-privacidad
 PRIVACY_NOTICE_VERSION=2026-11
+BRAND_SITE_URL=https://gpmtuportal.com
+
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
+LOG_DAILY_DAYS=14
 ```
 
-Genera la llave una vez con `php artisan key:generate`. **`PANEL_PATH` no se comparte ni se publica**: es la entrada al panel.
+Completa el `.env` **antes** de cualquier comando de artisan (incluido `php artisan key:generate`, que se corre una sola vez): si falta `PANEL_PATH` en producción, la aplicación no arranca y el despliegue falla con el mensaje "Falta PANEL_PATH en el .env de producción". Es a propósito, para no publicar el panel en una ruta conocida.
+
+**`PANEL_PATH` no se comparte ni se publica**: es la entrada al panel. Usa una ruta propia, no la de ejemplo (`acceso-gpm`), y avisa a los administradores cuál es.
 
 ## 3. Primer arranque (por SSH)
 
@@ -74,6 +89,16 @@ Luego entra a `https://registro.<dominio>/<PANEL_PATH>` y:
 - [ ] Botón "Enviar por WhatsApp": abre el chat de la estación con el mensaje y el folio.
 - [ ] En el panel: Boletos → **Descargar Excel**.
 - [ ] `https://registro.<dominio>/admin` debe dar 404.
+- [ ] Cabeceras de seguridad:
+
+  ```bash
+  curl -sI https://registro.<dominio>/
+  ```
+
+  Debe mostrar `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` y `Referrer-Policy`, y **no** debe mostrar `X-Powered-By`. HSTS empieza en una semana (`max-age=604800`); cuando HTTPS lleve unos días estable, se puede subir a un año en `app/Http/Middleware/SecurityHeaders.php`.
+- [ ] **IP real detrás del proxy de Plesk** (los límites de intentos por minuto dependen de ella). Agrega temporalmente `Route::get('/ip', fn () => request()->ip());` en `routes/web.php` en un despliegue de prueba, ábrelo desde tu celular con datos móviles y compara con tu IP pública (por ejemplo, buscando "cuál es mi ip"). Después quita la ruta.
+  - Si coinciden, no hay que hacer nada: Plesk ya entrega la IP real.
+  - Si sale `127.0.0.1` o la IP del servidor, **avisa antes de abrir el registro**: hay que configurar los proxies de confianza. No uses `trustProxies(at: '*')`, porque permitiría falsificar la IP y saltarse los límites.
 - [ ] Prueba de carga ligera, vigilando CPU y RAM en Plesk:
 
   ```bash
@@ -83,6 +108,15 @@ Luego entra a `https://registro.<dominio>/<PANEL_PATH>` y:
 ## 5. Respaldos
 
 En Plesk → *Backup Manager*, programa un respaldo diario de la base `gpm_registros` hacia un almacenamiento externo, y durante los días de registro uno adicional cada pocas horas. Prueba una restauración una vez.
+
+- **Cifra los respaldos:** activa la protección con contraseña en *Backup Manager → Configuración* y guarda esa contraseña fuera del servidor. Los respaldos contienen nombres, celulares y correos.
+- **Retención sugerida:** diarios por 30 días; los de cada pocas horas solo durante el periodo de registro.
+
+## 6. Retención de datos (recomendación, decidir con el abogado)
+
+- Cuánto tiempo se conservan los registros y boletos después de cada evento.
+- Que los respaldos viejos también caduquen, según ese mismo plazo.
+- Los Excel que se descargan del panel se generan en `storage/app/private/exports` y se borran solos; los archivos ya descargados quedan en los equipos del personal y también deben borrarse cuando ya no se usen.
 
 ## Despliegue manual (respaldo)
 

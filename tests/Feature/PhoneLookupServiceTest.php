@@ -18,10 +18,11 @@ it('reconoce a la persona sin exponer datos completos', function () {
 
     expect($r->status)->toBe('known')
         ->and($r->maskedName)->toBe('Juan C.')
-        ->and($r->maskedEmail)->toBe('j•••@gmail.com');
+        ->and($r->toArray())->not->toHaveKey('maskedEmail');
 
+    // Sin verificación por código, la búsqueda no revela nada del correo.
     $json = json_encode($r->toArray(), JSON_UNESCAPED_UNICODE);
-    expect($json)->not->toContain('Pérez')->not->toContain('juanito')->not->toContain('6671234567');
+    expect($json)->not->toContain('gmail')->not->toContain('Pérez')->not->toContain('juanito')->not->toContain('6671234567');
 });
 
 it('detecta ya registrado en el evento con folio enmascarado', function () {
@@ -31,7 +32,7 @@ it('detecta ya registrado en el evento con folio enmascarado', function () {
 
     $r = app(PhoneLookupService::class)->lookup($e, '+526671234567');
 
-    expect($r->status)->toBe('already_registered')->and($r->maskedFolio)->toBe('NRGY-••••-29QX');
+    expect($r->status)->toBe('already_registered')->and($r->maskedFolio)->toBe('NRGY-••••-••QX');
 });
 
 it('no marca ya registrado si la regla del evento está en off', function () {

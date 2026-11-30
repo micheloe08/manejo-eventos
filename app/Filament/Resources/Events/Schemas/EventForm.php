@@ -46,10 +46,8 @@ class EventForm
             ]),
             Section::make('Reglas y WhatsApp')->columns(2)->columnSpanFull()->schema([
                 Select::make('duplicate_rule')->label('Regla de duplicado')->required()->default('per_event')
-                    ->options([
-                        DuplicateRule::PerEvent->value => DuplicateRule::PerEvent->label(),
-                        DuplicateRule::Off->value => DuplicateRule::Off->label(),
-                    ]),
+                    ->options(collect(DuplicateRule::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()]))
+                    ->helperText('Con "por patrocinador", el registro público cuenta como "sin patrocinador"; el patrocinador solo se elige en el alta manual.'),
                 Select::make('sponsors')->label('Patrocinadores')->relationship('sponsors', 'name')->multiple()->preload(),
                 TextInput::make('whatsapp_number')->label('WhatsApp del evento')->tel()
                     ->helperText('Vacío = se usa el de la estación.')

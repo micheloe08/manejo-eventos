@@ -36,7 +36,7 @@ final class Masker
         return mb_substr($local, 0, 1).self::DOTS.'@'.$domain;
     }
 
-    /** "NRGY-7K4M-29QX" → "NRGY-••••-29QX" */
+    /** "NRGY-7K4M-29QX" → "NRGY-••••-••QX": la persona lo reconoce sin revelar la parte aleatoria. */
     public static function folio(string $folio): string
     {
         $parts = explode('-', $folio);
@@ -45,6 +45,6 @@ final class Masker
             return self::DOTS;
         }
 
-        return $parts[0].'-••••-'.$parts[2];
+        return $parts[0].'-••••-••'.mb_substr($parts[2], -2);
     }
 }

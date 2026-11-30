@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tickets\Pages;
 
 use App\Domain\Registration\RegistrationData;
+use App\Domain\Registration\RegistrationResult;
 use App\Domain\Registration\RegistrationService;
 use App\Enums\TicketSource;
 use App\Filament\Resources\Tickets\TicketResource;
@@ -20,7 +21,26 @@ class CreateTicket extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $result = app(RegistrationService::class)->register(Event::findOrFail($data['event_id']), new RegistrationData(
+        try {
+            $result = $this->register($data);
+        } catch (ValidationException $e) {
+            // El servicio usa las claves del registro público; el formulario del panel vive en data.*.
+            $map = ['full_name' => 'data.full_name', 'privacy' => 'data.privacy_by_phone', 'phone' => 'data.phone'];
+
+            throw ValidationException::withMessages(collect($e->errors())
+                ->mapWithKeys(fn ($messages, $key) => [$map[$key] ?? 'data.'.$key => $messages])->all());
+        }
+
+        if ($result->status === 'duplicate') {
+            throw ValidationException::withMessages(['data.phone' => "Este número ya está registrado en este evento (folio {$result->maskedExistingFolio})."]);
+        }
+
+        return $result->ticket;
+    }
+
+    private function register(array $data): RegistrationResult
+    {
+        return app(RegistrationService::class)->register(Event::findOrFail($data['event_id']), new RegistrationData(
             phone: Phone::normalize($data['phone']),
             fullName: $data['full_name'] ?? null,
             email: $data['email'] ?? null,
@@ -32,12 +52,6 @@ class CreateTicket extends CreateRecord
             consentChannel: 'phone',
             createdByUserId: auth()->id(),
         ));
-
-        if ($result->status === 'duplicate') {
-            throw ValidationException::withMessages(['data.phone' => "Este número ya está registrado en este evento (folio {$result->maskedExistingFolio})."]);
-        }
-
-        return $result->ticket;
     }
 
     protected function getRedirectUrl(): string

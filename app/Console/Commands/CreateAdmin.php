@@ -6,7 +6,6 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 class CreateAdmin extends Command
 {
@@ -16,11 +15,12 @@ class CreateAdmin extends Command
 
     public function handle(): int
     {
+        $this->line('Usa al menos 10 caracteres con mayúsculas, minúsculas y números.');
         $password = $this->secret('Contraseña (mínimo 10 caracteres, letras y números)');
 
         $v = Validator::make(
             ['email' => $this->argument('email'), 'password' => $password],
-            ['email' => ['required', 'email'], 'password' => ['required', Password::min(10)->letters()->numbers()]],
+            ['email' => ['required', 'email'], 'password' => ['required', User::passwordRule()]],
         );
 
         if ($v->fails()) {

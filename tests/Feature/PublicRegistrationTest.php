@@ -150,6 +150,12 @@ it('la búsqueda rechaza celulares inválidos', function () {
     $this->postJson('/e/rock-legends/buscar', ['phone' => '123'])->assertStatus(422);
 });
 
+it('la búsqueda rechaza un celular enviado como lista sin error 500', function () {
+    openEvent();
+
+    $this->postJson('/e/rock-legends/buscar', ['phone' => ['6671234567']])->assertStatus(422);
+});
+
 it('limita la búsqueda a 20 por minuto', function () {
     openEvent();
 

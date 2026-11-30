@@ -6,16 +6,28 @@ export function formatPhone(raw: string): string {
     return [raw.slice(0, 3), raw.slice(3, 6), raw.slice(6)].filter(Boolean).join(' ');
 }
 
-export default function PhoneField({ value, onChange, error, busy }: { value: string; onChange: (digits: string) => void; error?: string; busy?: boolean }) {
+export default function PhoneField({
+    value,
+    onChange,
+    error,
+    busy,
+    hint,
+}: {
+    value: string;
+    onChange: (digits: string) => void;
+    error?: string;
+    busy?: boolean;
+    hint?: string;
+}) {
     const id = useId();
 
     return (
-        <div>
+        <div className="min-w-0">
             <label htmlFor={id} className="mb-2 block text-base font-bold">
                 Tu celular
             </label>
-            <div className="flex items-stretch gap-2">
-                <span className="field flex w-auto items-center !px-4 font-bold text-muted" aria-hidden="true">
+            <div className="flex flex-wrap items-stretch gap-2">
+                <span className="field flex w-auto shrink-0 items-center !px-4 font-bold text-muted" aria-hidden="true">
                     +52
                 </span>
                 <input
@@ -24,15 +36,17 @@ export default function PhoneField({ value, onChange, error, busy }: { value: st
                     inputMode="numeric"
                     autoComplete="tel-national"
                     placeholder="667 123 4567"
-                    className="field text-xl tracking-wide tabular-nums"
+                    className="field min-w-0 flex-[1_1_8em] text-lg tabular-nums sm:text-xl sm:tracking-wide"
                     value={formatPhone(value)}
                     onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 13))}
+                    required
+                    aria-required="true"
                     aria-invalid={error ? 'true' : undefined}
                     aria-describedby={`${id}-help`}
                 />
             </div>
-            <p id={`${id}-help`} className={`mt-2 text-sm ${error ? 'text-danger' : 'text-muted'}`} role={error ? 'alert' : undefined}>
-                {error ?? (busy ? 'Buscando tu registro…' : '10 dígitos, sin lada internacional.')}
+            <p id={`${id}-help`} className={`mt-2 text-sm break-words ${error ? 'text-danger' : 'text-muted'}`} role={error ? 'alert' : undefined}>
+                {error ?? (busy ? 'Buscando tu registro…' : (hint ?? '10 dígitos, sin lada internacional.'))}
             </p>
         </div>
     );

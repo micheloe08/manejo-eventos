@@ -15,5 +15,6 @@ it('enmascara el correo', function () {
 });
 
 it('enmascara el folio', function () {
-    expect(Masker::folio('NRGY-7K4M-29QX'))->toBe('NRGY-••••-29QX');
+    expect(Masker::folio('NRGY-7K4M-29QX'))->toBe('NRGY-••••-••QX');
+    expect(Masker::folio('X'))->toBe('•••');
 });

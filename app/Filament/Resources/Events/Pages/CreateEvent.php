@@ -12,7 +12,13 @@ class CreateEvent extends CreateRecord
     /** Copia las preguntas de la plantilla del tipo de evento. */
     protected function afterCreate(): void
     {
-        foreach ($this->record->eventType->default_questions ?? [] as $i => $q) {
+        // Plantillas viejas pueden traer claves repetidas o vacías: se conserva la primera de cada clave.
+        $questions = collect($this->record->eventType->default_questions ?? [])
+            ->filter(fn ($q) => filled($q['key'] ?? null))
+            ->unique('key')
+            ->values();
+
+        foreach ($questions as $i => $q) {
             $this->record->allQuestions()->create([
                 'key' => $q['key'],
                 'label' => $q['label'],

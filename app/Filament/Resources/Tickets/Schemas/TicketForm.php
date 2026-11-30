@@ -49,7 +49,7 @@ class TicketForm
             $field = match ($q->type) {
                 QuestionType::SingleChoice => Select::make("answers.{$q->key}")->options(array_combine($q->options ?? [], $q->options ?? [])),
                 QuestionType::MultiChoice => Select::make("answers.{$q->key}")->multiple()->options(array_combine($q->options ?? [], $q->options ?? [])),
-                QuestionType::Boolean => Select::make("answers.{$q->key}")->options(['1' => 'Sí', '0' => 'No']),
+                QuestionType::Boolean => Select::make("answers.{$q->key}")->boolean('Sí', 'No'),
                 QuestionType::Number, QuestionType::Currency => TextInput::make("answers.{$q->key}")->numeric(),
                 default => TextInput::make("answers.{$q->key}"),
             };

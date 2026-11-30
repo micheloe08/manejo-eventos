@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Import\HistoricalImport;
+use App\Domain\Import\ImportReport;
 use App\Models\Event;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
@@ -71,24 +72,38 @@ class ImportHistorical extends Page implements HasSchemas
             return;
         }
 
-        $this->summary = ['accepted' => $report->accepted, 'rejected' => $report->rejected];
+        $this->summary = self::summarize($report);
+    }
+
+    /** Lo que la vista necesita del análisis (sin datos personales). */
+    public static function summarize(ImportReport $report): array
+    {
+        return ['accepted' => $report->accepted, 'rejected' => $report->rejected, 'origins' => $report->origins];
     }
 
     public function import(): void
     {
+        @set_time_limit(300);
         $importer = app(HistoricalImport::class);
-        $report = $importer->commit(
-            $importer->analyze($this->storedPath()),
-            Event::find($this->data['evento1'] ?? null),
-            Event::find($this->data['evento2'] ?? null),
-        );
+
+        try {
+            $report = $importer->commit(
+                $importer->analyze($this->storedPath()),
+                Event::find($this->data['evento1'] ?? null),
+                Event::find($this->data['evento2'] ?? null),
+            );
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+
+            return;
+        }
 
         $this->cleanup();
         $this->summary = null;
         $this->form->fill();
 
         Notification::make()
-            ->title("Importación terminada: {$report->created} personas nuevas, {$report->updated} ya existían.")
+            ->title("Importación terminada: {$report->created} personas nuevas, {$report->updated} ya existían, {$report->repeated} filas repetidas en el archivo, ".count($report->rejected).' rechazadas.')
             ->success()->send();
     }
 

@@ -64,8 +64,9 @@ it('la ficha de persona lista sus boletos', function () {
         ->assertCanSeeTableRecords($p->tickets);
 });
 
-it('descarga el Excel del evento', function () {
+it('el administrador descarga el Excel del evento', function () {
     Ticket::factory()->for($this->event)->create();
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
 
     $this->get(route('panel.tickets.export', $this->event))->assertOk()->assertDownload();
 });
@@ -73,5 +74,12 @@ it('descarga el Excel del evento', function () {
 it('un invitado no descarga el Excel', function () {
     auth()->logout();
 
-    $this->get(route('panel.tickets.export', $this->event))->assertRedirect();
+    // Un invitado recibe 404: la exportación no revela la ruta del panel.
+    $this->get(route('panel.tickets.export', $this->event))->assertNotFound();
+});
+
+it('un operador no descarga el Excel ni ve el botón', function () {
+    $this->get(route('panel.tickets.export', $this->event))->assertForbidden();
+
+    livewire(\App\Filament\Resources\Tickets\Pages\ListTickets::class)->assertActionHidden(\Filament\Actions\Testing\TestAction::make('excel')->table());
 });

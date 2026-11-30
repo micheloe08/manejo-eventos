@@ -27,7 +27,7 @@ export default function EventHero({ event, station }: { event: EventProps; stati
                     <p className="text-base font-bold text-text">{station.name}</p>
                 </div>
 
-                <h1 className="tune-in mt-3 text-[2.6rem] leading-[0.92] uppercase sm:text-6xl">{event.name}</h1>
+                <h1 className="tune-in mt-3 text-[2.6rem] leading-[0.92] break-words uppercase hyphens-auto sm:text-6xl">{event.name}</h1>
 
                 <div className="mt-5 max-w-sm">
                     <Dial stationName={station.name} />

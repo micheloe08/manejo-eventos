@@ -33,6 +33,7 @@ class TicketsTable
             ])
             ->headerActions([
                 Action::make('excel')->label('Descargar Excel')->icon('heroicon-o-arrow-down-tray')
+                    ->visible(fn () => auth()->user()?->isAdmin())
                     ->url(function ($livewire) {
                         $id = $livewire->getTableFilterState('event_id')['value'] ?? Event::current()?->id;
                         $event = $id ? Event::find($id) : null;

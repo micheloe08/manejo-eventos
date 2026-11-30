@@ -50,6 +50,18 @@ class EventPageController extends Controller
         ])->withViewData(['meta' => self::meta($event)]);
     }
 
+    public function privacy(): Response
+    {
+        return Inertia::render('legal/privacy', [
+            'site' => preg_replace('/^www\./', '', (string) parse_url(config('registro.brand_site_url'), PHP_URL_HOST)),
+            'siteUrl' => rtrim(config('registro.brand_site_url'), '/'),
+        ])->withViewData(['meta' => [
+            'title' => 'Aviso de privacidad · Grupo Promomedios GPM',
+            'description' => 'Aviso de privacidad de Grupo Promomedios GPM.',
+            'image' => null,
+        ]]);
+    }
+
     private function render(Event $event): Response
     {
         return Inertia::render('event/show', [
@@ -63,7 +75,7 @@ class EventPageController extends Controller
                 'options' => $q->options ?? [],
                 'helpText' => $q->help_text,
             ])->values(),
-            'privacyNoticeUrl' => config('registro.privacy_notice_url'),
+            'privacyNoticeUrl' => config('registro.privacy_notice_url') ?: route('privacy'),
         ])->withViewData(['meta' => self::meta($event)]);
     }
 

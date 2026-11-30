@@ -18,6 +18,8 @@
     --text: color-mix(in oklch, var(--station) 5%, #ffffff);
     --muted: color-mix(in oklch, var(--text) 66%, var(--night));
     --line: color-mix(in oklch, var(--text) 18%, transparent);
+    /* Borde de campos y opciones: al menos 3:1 contra el panel (WCAG 1.4.11). */
+    --field-line: color-mix(in oklch, var(--text) 55%, var(--panel-2));
     --signal: color-mix(in oklch, var(--station-2) 88%, #ffffff);
     --danger: #ff8a8a;
 }
@@ -32,6 +34,7 @@
     --color-text: var(--text);
     --color-muted: var(--muted);
     --color-line: var(--line);
+    --color-field-line: var(--field-line);
     --color-station: var(--station);
     --color-on-station: var(--on-station);
     --color-signal: var(--signal);
@@ -85,7 +88,7 @@ body {
 .field {
     width: 100%;
     background: var(--panel-2);
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--field-line);
     border-radius: 14px;
     padding: 0.85rem 1rem;
     font-size: 1.0625rem;
@@ -97,4 +100,7 @@ body {
 .field:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px color-mix(in oklch, var(--signal) 35%, transparent); }
 
 .field[aria-invalid='true'] { border-color: var(--danger); }
+
+/* Las opciones tipo píldora esconden el input: el foco se dibuja en la píldora. */
+.pill:has(input:focus-visible) { outline: 3px solid var(--signal); outline-offset: 3px; }
 }
